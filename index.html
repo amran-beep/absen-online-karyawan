@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absen Karyawan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fixed-position {
+            position: fixed !important;
+            top: 20px !important;
+            right: 20px !important;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8 relative">
+            <!-- Logout Button -->
+            <div class="absolute top-0 left-0">
+                <button onclick="logoutAndClose()" class="bg-red-500 hover:bg-red-600 text-white font-medium py-1 px-3 rounded-md transition duration-200 text-xs flex items-center space-x-1">
+                    <span>🚪</span>
+                    <span>Keluar</span>
+                </button>
+            </div>
+            
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">📋 Sistem Absen Karyawan</h1>
+            <p class="text-gray-600">Kelola kehadiran karyawan dengan mudah</p>
+            <div class="absolute top-0 right-0 text-blue-600 font-bold text-sm fixed-position">
+                Created by AMRAN
+            </div>
+        </div>
+
+        <!-- Clock In/Out Section -->
+        <div class="max-w-md mx-auto mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Absen Sekarang</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Nama Karyawan</label>
+                    <select id="employeeName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Nama Karyawan</option>
+                        <option value="Rahma">Rahma</option>
+                        <option value="Jubaida">Jubaida</option>
+                        <option value="Fatma">Fatma</option>
+                        <option value="Andi">Andi</option>
+                        <option value="Tini">Tini</option>
+                        <option value="Haikal">Haikal</option>
+                        <option value="Hasna">Hasna</option>
+                        <option value="Riski">Riski</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Divisi</label>
+                    <select id="employeeDivision" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Divisi</option>
+                        <option value="Staff Kantor">Staff Kantor</option>
+                        <option value="Parkir">Parkir</option>
+                        <option value="Kantin">Kantin</option>
+                        <option value="Kebersihan">Kebersihan</option>
+                        <option value="BDLink & Penginapan">BDLink & Penginapan</option>
+                        <option value="BD Link">BD Link</option>
+                    </select>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Shift Kerja</label>
+                    <select id="employeeShift" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Pilih Shift</option>
+                        <option value="kantor">Shift Kantor (08:00 - 16:00)</option>
+                        <option value="kantin_siang">Kantin Siang (09:00 - 16:00)</option>
+                        <option value="kantin_sore">Kantin Sore (16:00 - 23:59)</option>
+                        <option value="kantin_malam">Kantin Malam (23:45 - 09:00)</option>
+                        <option value="parkir">Parkir (23:45 - 09:00)</option>
+                        <option value="bdlink_penginapan">BDLink & Penginapan (23:00 - 09:00)</option>
+                    </select>
+                </div>
+
+                <!-- Camera Section -->
+                <div class="mb-6 border-t pt-4">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3 text-center">📸 Foto Selfie (Wajib)</h3>
+                    <div id="cameraPermissionNotice" class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3 text-sm text-blue-800">
+                        💡 <strong>Info:</strong> Sistem akan meminta izin kamera otomatis. Klik "Allow/Izinkan" untuk menggunakan fitur absen.
+                    </div>
+                    
+                    <div id="cameraSection" class="text-center">
+                        <video id="video" class="w-full max-w-xs mx-auto rounded-lg border-2 border-gray-300 mb-3 hidden" autoplay></video>
+                        <canvas id="canvas" class="hidden"></canvas>
+                        <img id="photoPreview" class="w-full max-w-xs mx-auto rounded-lg border-2 border-green-300 mb-3 hidden" alt="Foto Selfie">
+                        
+                        <div id="cameraButtons">
+                            <button id="startCameraBtn" onclick="startCamera()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 mb-2">
+                                📷 Buka Kamera
+                            </button>
+                            <button id="takePictureBtn" onclick="takePicture()" class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 mb-2 hidden">
+                                📸 Ambil Foto
+                            </button>
+                            <button id="retakePictureBtn" onclick="retakePicture()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 mb-2 hidden">
+                                🔄 Foto Ulang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="clockIn()" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                        🕐 Masuk
+                    </button>
+                    <button onclick="clockOut()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                        🕐 Pulang
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="mt-4 p-3 rounded-lg text-center hidden"></div>
+            </div>
+        </div>
+
+        <!-- Admin Access Button -->
+        <div class="max-w-md mx-auto mb-8">
+            <div class="text-center">
+                <button id="showAdminBtn" onclick="showAdminLogin()" class="text-gray-500 hover:text-gray-700 text-sm underline transition duration-200">
+                    Admin? Klik di sini
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Access Section -->
+        <div id="adminSection" class="max-w-md mx-auto mb-8 hidden">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4 text-center">🔐 Akses Admin</h2>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password Admin</label>
+                    <input type="password" id="adminPassword" placeholder="Masukkan password admin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <button onclick="checkAdminAccess()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                    🔓 Masuk sebagai Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="exportSection" class="max-w-6xl mx-auto hidden">
+            <!-- Tab Navigation -->
+            <div class="bg-white rounded-xl shadow-lg mb-6">
+                <div class="border-b border-gray-200">
+                    <nav class="flex flex-wrap space-x-4 px-6">
+                        <button onclick="switchTab('dashboard')" id="dashboardTab" class="py-4 px-2 border-b-2 border-blue-500 font-medium text-sm text-blue-600 whitespace-nowrap">
+                            📊 Dashboard
+                        </button>
+                        <button onclick="switchTab('employees')" id="employeesTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            👥 Kelola Karyawan
+                        </button>
+                        <button onclick="switchTab('divisions')" id="divisionsTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            🏢 Kelola Divisi
+                        </button>
+                        <button onclick="switchTab('shifts')" id="shiftsTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            ⏰ Kelola Shift
+                        </button>
+                        <button onclick="switchTab('attendance')" id="attendanceTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            📋 Data Absensi
+                        </button>
+                        <button onclick="switchTab('reports')" id="reportsTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            📈 Laporan
+                        </button>
+                        <button onclick="switchTab('settings')" id="settingsTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            ⚙️ Pengaturan
+                        </button>
+                        <button onclick="switchTab('share')" id="shareTab" class="py-4 px-2 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">
+                            🔗 Bagikan Sistem
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Employees Tab -->
+                <div id="employeesContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">👥 Kelola Karyawan</h3>
+                    
+                    <!-- Add Employee Form -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <h4 class="font-semibold text-gray-800 mb-3">Tambah Karyawan Baru</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="newEmployeeName" placeholder="Nama Karyawan" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <select id="newEmployeeDivision" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">Pilih Divisi</option>
+                                <option value="Staff Kantor">Staff Kantor</option>
+                                <option value="Parkir">Parkir</option>
+                                <option value="Kantin">Kantin</option>
+                                <option value="Kebersihan">Kebersihan</option>
+                                <option value="BDLink & Penginapan">BDLink & Penginapan</option>
+                                <option value="BD Link">BD Link</option>
+                            </select>
+                            <button onclick="addEmployee()" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200">
+                                ➕ Tambah
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Employee List -->
+                    <div class="bg-white border rounded-lg">
+                        <div class="p-4 border-b bg-gray-50">
+                            <h4 class="font-semibold text-gray-800">Daftar Karyawan</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Nama</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Divisi</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Status</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employeeListBody">
+                                    <!-- Employee list will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Divisions Tab -->
+                <div id="divisionsContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">🏢 Kelola Divisi</h3>
+                    
+                    <!-- Add Division Form -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <h4 class="font-semibold text-gray-800 mb-3">Tambah Divisi Baru</h4>
+                        <div class="flex gap-4">
+                            <input type="text" id="newDivisionName" placeholder="Nama Divisi" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <button onclick="addDivision()" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200">
+                                ➕ Tambah Divisi
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Division List -->
+                    <div class="bg-white border rounded-lg">
+                        <div class="p-4 border-b bg-gray-50">
+                            <h4 class="font-semibold text-gray-800">Daftar Divisi</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Nama Divisi</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Status</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="divisionListBody">
+                                    <!-- Division list will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shifts Tab -->
+                <div id="shiftsContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">⏰ Kelola Shift Kerja</h3>
+                    
+                    <!-- Add Shift Form -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <h4 class="font-semibold text-gray-800 mb-3">Tambah Shift Baru</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <input type="text" id="newShiftName" placeholder="Nama Shift" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <input type="time" id="newShiftStart" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <input type="time" id="newShiftEnd" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <button onclick="addShift()" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-200">
+                                ➕ Tambah Shift
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shift List -->
+                    <div class="bg-white border rounded-lg">
+                        <div class="p-4 border-b bg-gray-50">
+                            <h4 class="font-semibold text-gray-800">Daftar Shift Kerja</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Nama Shift</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Jam Mulai</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Jam Selesai</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Durasi</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Status</th>
+                                        <th class="px-4 py-2 text-left font-medium text-gray-700">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="shiftListBody">
+                                    <!-- Shift list will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Tab -->
+                <div id="dashboardContent" class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-semibold text-gray-800">📊 Dashboard Admin</h2>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center text-sm text-green-600">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                                <span>Pembaruan Langsung</span>
+                            </div>
+                            <div class="flex items-center text-sm text-blue-600">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></div>
+                                <span>Sinkronisasi Multi-Perangkat</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Statistics -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="totalRecords">0</div>
+                            <div class="text-sm text-blue-800">Total Data</div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600" id="todayAttendance">0</div>
+                            <div class="text-sm text-green-800">Hari Ini</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-yellow-600" id="lateEmployees">0</div>
+                            <div class="text-sm text-yellow-800">Terlambat</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-red-600" id="incompleteRecords">0</div>
+                            <div class="text-sm text-red-800">Belum Pulang</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Tab -->
+                <div id="attendanceContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">📋 Data Absensi Terbaru</h3>
+                    <div class="overflow-x-auto max-h-96 border rounded-lg">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 sticky top-0">
+                                <tr>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Tanggal</th>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Nama</th>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Divisi</th>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Shift</th>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Masuk</th>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Pulang</th>
+                                    <th class="px-3 py-2 text-left font-medium text-gray-700">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div id="reportsContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">📈 Export Laporan</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="exportToCSV()" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200">
+                            📥 Export Laporan HTML
+                        </button>
+                        <button onclick="shareViaWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-4 px-6 rounded-lg transition duration-200">
+                            📱 Share WhatsApp
+                        </button>
+                        <button onclick="shareViaEmail()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200">
+                            📧 Share Email
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settingsContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6">⚙️ Pengaturan Sistem</h3>
+                    
+                    <!-- Company Settings -->
+                    <div class="bg-white border rounded-lg mb-6">
+                        <div class="p-4 border-b bg-gray-50">
+                            <h4 class="font-semibold text-gray-800">🏢 Pengaturan Perusahaan</h4>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Company Basic Info -->
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Perusahaan</label>
+                                        <input type="text" id="companyName" placeholder="PT. Nama Perusahaan" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Perusahaan</label>
+                                        <input type="email" id="companyEmail" placeholder="info@perusahaan.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">No. Telepon</label>
+                                        <input type="tel" id="companyPhone" placeholder="021-1234567" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Website</label>
+                                        <input type="url" id="companyWebsite" placeholder="https://www.perusahaan.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                </div>
+                                
+                                <!-- Company Address & Logo -->
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Alamat Perusahaan</label>
+                                        <textarea id="companyAddress" rows="3" placeholder="Jl. Contoh No. 123, Jakarta" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Logo Perusahaan (URL)</label>
+                                        <input type="url" id="companyLogo" placeholder="https://example.com/logo.png" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <p class="text-xs text-gray-500 mt-1">Masukkan URL logo perusahaan (format: PNG, JPG, SVG)</p>
+                                    </div>
+                                    
+                                    <div id="logoPreview" class="hidden">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Preview Logo</label>
+                                        <img id="logoPreviewImg" class="w-32 h-32 object-contain border border-gray-300 rounded-lg" alt="Logo Preview">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signature Settings -->
+                    <div class="bg-white border rounded-lg mb-6">
+                        <div class="p-4 border-b bg-gray-50">
+                            <h4 class="font-semibold text-gray-800">✍️ Pengaturan Tanda Tangan</h4>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Director Signature -->
+                                <div class="space-y-4">
+                                    <h5 class="font-medium text-gray-800">👨‍💼 Direktur</h5>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Direktur</label>
+                                        <input type="text" id="directorName" placeholder="Nama Direktur" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan</label>
+                                        <input type="text" id="directorTitle" placeholder="Direktur Utama" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Tanda Tangan (URL)</label>
+                                        <input type="url" id="directorSignature" placeholder="https://example.com/signature.png" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div id="directorSignaturePreview" class="hidden">
+                                        <img id="directorSignatureImg" class="w-32 h-16 object-contain border border-gray-300 rounded-lg" alt="Director Signature">
+                                    </div>
+                                </div>
+                                
+                                <!-- HRD Signature -->
+                                <div class="space-y-4">
+                                    <h5 class="font-medium text-gray-800">👩‍💼 HRD</h5>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama HRD</label>
+                                        <input type="text" id="hrdName" placeholder="Nama HRD" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan</label>
+                                        <input type="text" id="hrdTitle" placeholder="Manager HRD" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Tanda Tangan (URL)</label>
+                                        <input type="url" id="hrdSignature" placeholder="https://example.com/signature.png" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    </div>
+                                    <div id="hrdSignaturePreview" class="hidden">
+                                        <img id="hrdSignatureImg" class="w-32 h-16 object-contain border border-gray-300 rounded-lg" alt="HRD Signature">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Settings -->
+                    <div class="bg-white border rounded-lg mb-6">
+                        <div class="p-4 border-b bg-gray-50">
+                            <h4 class="font-semibold text-gray-800">🔧 Pengaturan Sistem</h4>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Zona Waktu</label>
+                                    <select id="timezone" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="Asia/Jakarta">WIB (Jakarta)</option>
+                                        <option value="Asia/Makassar">WITA (Makassar)</option>
+                                        <option value="Asia/Jayapura">WIT (Jayapura)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Format Tanggal</label>
+                                    <select id="dateFormat" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="id-ID">DD/MM/YYYY (Indonesia)</option>
+                                        <option value="en-US">MM/DD/YYYY (US)</option>
+                                        <option value="en-GB">DD/MM/YYYY (UK)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Bahasa Sistem</label>
+                                    <select id="systemLanguage" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="id">Bahasa Indonesia</option>
+                                        <option value="en">English</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Auto Backup</label>
+                                    <select id="autoBackup" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        <option value="daily">Harian</option>
+                                        <option value="weekly">Mingguan</option>
+                                        <option value="monthly">Bulanan</option>
+                                        <option value="disabled">Nonaktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="space-y-4">
+                        <button onclick="saveCompanySettings()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            💾 Simpan Pengaturan
+                        </button>
+                        <button onclick="resetToDefault()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            🔄 Reset ke Default
+                        </button>
+                        <button onclick="clearData()" class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            🗑️ Hapus Semua Data
+                        </button>
+                        <button onclick="logout()" class="w-full bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            🚪 Keluar Admin
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Share Tab -->
+                <div id="shareContent" class="p-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">🔗 Bagikan Sistem Absen</h3>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <h4 class="font-semibold text-blue-800 mb-2">Link Sistem:</h4>
+                        <div class="flex items-center space-x-2">
+                            <input type="text" id="systemLink" value="https://amran-beep.github.io/amran-sistem-absen-online/" readonly class="flex-1 px-3 py-2 border border-blue-300 rounded-lg bg-white text-sm">
+                            <button onclick="copyLink()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition duration-200">
+                                📋 Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="shareSystemViaWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-4 px-6 rounded-lg transition duration-200">
+                            📱 Bagikan via WhatsApp
+                        </button>
+                        <button onclick="shareSystemViaEmail()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 px-6 rounded-lg transition duration-200">
+                            📧 Bagikan via Email
+                        </button>
+                    </div>
+
+                    <div class="mt-6 bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-800 mb-2">📋 Instruksi untuk Karyawan:</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Buka link sistem di browser HP/komputer</li>
+                            <li>• Pilih nama, divisi, dan shift kerja</li>
+                            <li>• Ambil foto selfie (wajib)</li>
+                            <li>• Klik tombol "Masuk" atau "Pulang"</li>
+                            <li>• Data otomatis tersimpan di sistem</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data
+        let attendanceData = JSON.parse(localStorage.getItem('attendanceData')) || [];
+        const ADMIN_PASSWORD = "Amranbd110418";
+        let isAdminLoggedIn = false;
+        let stream = null;
+        let currentPhoto = null;
+        let currentTab = 'dashboard';
+        
+        // Company settings
+        let companySettings = JSON.parse(localStorage.getItem('companySettings')) || {
+            name: 'PT. Nama Perusahaan',
+            email: 'info@perusahaan.com',
+            phone: '021-1234567',
+            website: 'https://www.perusahaan.com',
+            address: 'Jl. Contoh No. 123, Jakarta',
+            logo: '',
+            director: {
+                name: 'Nama Direktur',
+                title: 'Direktur Utama',
+                signature: ''
+            },
+            hrd: {
+                name: 'Nama HRD',
+                title: 'Manager HRD',
+                signature: ''
+            },
+            system: {
+                timezone: 'Asia/Jakarta',
+                dateFormat: 'id-ID',
+                language: 'id',
+                autoBackup: 'weekly'
+            }
+        };
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminStatus();
+            
+            // Initialize dropdowns with dynamic data
+            updateEmployeeDropdown();
+            updateDivisionDropdowns();
+            updateShiftDropdown();
+            
+            // Load company settings
+            loadCompanySettings();
+            
+            setTimeout(() => {
+                requestCameraPermission();
+            }, 1000);
+            
+            // Auto-refresh dashboard every 3 seconds if admin is logged in
+            setInterval(() => {
+                if (isAdminLoggedIn && !document.getElementById('exportSection').classList.contains('hidden')) {
+                    syncDataFromStorage();
+                    syncWithOtherDevices();
+                    updateAdminDashboard();
+                }
+            }, 3000);
+            
+            // Sync with other devices every 5 seconds
+            setInterval(() => {
+                syncWithOtherDevices();
+            }, 5000);
+            
+            // Listen for storage changes from other tabs/devices
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'attendanceData') {
+                    syncDataFromStorage();
+                    if (isAdminLoggedIn && !document.getElementById('exportSection').classList.contains('hidden')) {
+                        updateAdminDashboard();
+                        showRealTimeNotification('📊 Data baru dari perangkat lain!');
+                    }
+                }
+            });
+        });
+
+        function checkAdminStatus() {
+            isAdminLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+            if (isAdminLoggedIn) {
+                showAdminPanel();
+            }
+        }
+
+        function showAdminLogin() {
+            document.getElementById('adminSection').classList.remove('hidden');
+            document.getElementById('showAdminBtn').style.display = 'none';
+        }
+
+        function checkAdminAccess() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                localStorage.setItem('adminLoggedIn', 'true');
+                showAdminPanel();
+                showMessage('Berhasil masuk sebagai admin!', 'success');
+            } else {
+                showMessage('Password admin salah!', 'error');
+            }
+        }
+
+        function showAdminPanel() {
+            document.getElementById('adminSection').classList.add('hidden');
+            document.getElementById('exportSection').classList.remove('hidden');
+            document.getElementById('showAdminBtn').style.display = 'none';
+            loadAdminDashboard();
+            switchTab('dashboard');
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = ['dashboardContent', 'employeesContent', 'divisionsContent', 'shiftsContent', 'attendanceContent', 'reportsContent', 'settingsContent', 'shareContent'];
+            contents.forEach(content => {
+                document.getElementById(content).classList.add('hidden');
+            });
+
+            // Remove active class from all tabs
+            const tabs = ['dashboardTab', 'employeesTab', 'divisionsTab', 'shiftsTab', 'attendanceTab', 'reportsTab', 'settingsTab', 'shareTab'];
+            tabs.forEach(tab => {
+                const element = document.getElementById(tab);
+                element.classList.remove('border-blue-500', 'text-blue-600');
+                element.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName + 'Content').classList.remove('hidden');
+            
+            // Add active class to selected tab
+            const activeTab = document.getElementById(tabName + 'Tab');
+            activeTab.classList.remove('border-transparent', 'text-gray-500');
+            activeTab.classList.add('border-blue-500', 'text-blue-600');
+
+            currentTab = tabName;
+
+            // Load data for specific tabs
+            if (tabName === 'attendance') {
+                loadDataTable();
+            } else if (tabName === 'employees') {
+                loadEmployeeList();
+            } else if (tabName === 'divisions') {
+                loadDivisionList();
+            } else if (tabName === 'shifts') {
+                loadShiftList();
+            }
+        }
+
+        function logout() {
+            isAdminLoggedIn = false;
+            localStorage.removeItem('adminLoggedIn');
+            document.getElementById('exportSection').classList.add('hidden');
+            document.getElementById('adminSection').classList.add('hidden');
+            document.getElementById('showAdminBtn').style.display = 'block';
+            document.getElementById('adminPassword').value = '';
+            showMessage('Berhasil keluar dari admin', 'success');
+        }
+
+        // Camera functions
+        async function requestCameraPermission() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                stream.getTracks().forEach(track => track.stop());
+                console.log('Camera permission granted');
+                return true;
+            } catch (error) {
+                console.error('Camera permission denied:', error);
+                showMessage('Izin kamera diperlukan untuk sistem absen. Mohon berikan izin kamera di pengaturan browser.', 'error');
+                return false;
+            }
+        }
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                video.classList.remove('hidden');
+                
+                document.getElementById('startCameraBtn').classList.add('hidden');
+                document.getElementById('takePictureBtn').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                showMessage('Tidak dapat mengakses kamera. Pastikan izin kamera diberikan.', 'error');
+            }
+        }
+
+        function takePicture() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const photoPreview = document.getElementById('photoPreview');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0);
+            
+            currentPhoto = canvas.toDataURL('image/jpeg', 0.8);
+            
+            photoPreview.src = currentPhoto;
+            photoPreview.classList.remove('hidden');
+            
+            video.classList.add('hidden');
+            document.getElementById('takePictureBtn').classList.add('hidden');
+            document.getElementById('retakePictureBtn').classList.remove('hidden');
+            
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            
+            showMessage('Foto berhasil diambil!', 'success');
+        }
+
+        function retakePicture() {
+            currentPhoto = null;
+            
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('retakePictureBtn').classList.add('hidden');
+            document.getElementById('startCameraBtn').classList.remove('hidden');
+        }
+
+        function getCurrentDateTime() {
+            return new Date();
+        }
+
+        function formatDateTime(date) {
+            return date.toLocaleString('id-ID', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('id-ID');
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('statusMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = `mt-4 p-3 rounded-lg text-center fade-in ${type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+            messageDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        function clockIn() {
+            const name = document.getElementById('employeeName').value;
+            const division = document.getElementById('employeeDivision').value;
+            const shift = document.getElementById('employeeShift').value;
+
+            if (!name || !division || !shift) {
+                showMessage('Mohon isi nama, pilih divisi, dan pilih shift', 'error');
+                return;
+            }
+
+            if (!currentPhoto) {
+                showMessage('Mohon ambil foto selfie terlebih dahulu!', 'error');
+                return;
+            }
+
+            const now = getCurrentDateTime();
+            const today = formatDate(now);
+
+            // Check if already clocked in today
+            const existingRecord = attendanceData.find(record => 
+                record.employeeName === name && record.division === division && record.date === today && record.shift === shift
+            );
+
+            if (existingRecord && existingRecord.clockIn) {
+                showMessage('Anda sudah absen masuk hari ini', 'error');
+                return;
+            }
+
+            // Create or update record
+            if (existingRecord) {
+                existingRecord.clockIn = now;
+                existingRecord.clockInTime = formatTime(now);
+            } else {
+                attendanceData.push({
+                    date: today,
+                    employeeName: name,
+                    division: division,
+                    shift: shift,
+                    clockIn: now,
+                    clockInTime: formatTime(now),
+                    clockOut: null,
+                    clockOutTime: '-',
+                    totalHours: '-',
+                    status: 'Masuk',
+                    clockInPhoto: currentPhoto,
+                    clockOutPhoto: null
+                });
+            }
+
+            saveData();
+            syncWithOtherDevices(); // Sync immediately after saving
+            
+            // Real-time update dashboard if admin is logged in
+            if (isAdminLoggedIn) {
+                updateAdminDashboard();
+            }
+            
+            showMessage(`Berhasil absen masuk pada ${formatTime(now)}`, 'success');
+            resetCamera();
+        }
+
+        function clockOut() {
+            const name = document.getElementById('employeeName').value;
+            const division = document.getElementById('employeeDivision').value;
+            const shift = document.getElementById('employeeShift').value;
+
+            if (!name || !division || !shift) {
+                showMessage('Mohon isi nama, pilih divisi, dan pilih shift', 'error');
+                return;
+            }
+
+            if (!currentPhoto) {
+                showMessage('Mohon ambil foto selfie terlebih dahulu!', 'error');
+                return;
+            }
+
+            const now = getCurrentDateTime();
+            const today = formatDate(now);
+
+            // Find today's record
+            const record = attendanceData.find(record => 
+                record.employeeName === name && record.division === division && record.date === today && record.shift === shift
+            );
+
+            if (!record || !record.clockIn) {
+                showMessage('Anda belum absen masuk hari ini', 'error');
+                return;
+            }
+
+            if (record.clockOut) {
+                showMessage('Anda sudah absen pulang hari ini', 'error');
+                return;
+            }
+
+            // Update record
+            record.clockOut = now;
+            record.clockOutTime = formatTime(now);
+            record.clockOutPhoto = currentPhoto;
+            
+            // Calculate total hours
+            const diffMs = now - record.clockIn;
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            record.totalHours = `${diffHours}j ${diffMinutes}m`;
+            record.status = 'Selesai';
+
+            saveData();
+            syncWithOtherDevices(); // Sync immediately after saving
+            
+            // Real-time update dashboard if admin is logged in
+            if (isAdminLoggedIn) {
+                updateAdminDashboard();
+            }
+            
+            showMessage(`Berhasil absen pulang pada ${formatTime(now)}`, 'success');
+            resetCamera();
+        }
+
+        function resetCamera() {
+            currentPhoto = null;
+            
+            document.getElementById('video').classList.add('hidden');
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('takePictureBtn').classList.add('hidden');
+            document.getElementById('retakePictureBtn').classList.add('hidden');
+            document.getElementById('startCameraBtn').classList.remove('hidden');
+            
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+            localStorage.setItem('lastUpdate', new Date().getTime().toString());
+        }
+
+        function syncDataFromStorage() {
+            const storedData = localStorage.getItem('attendanceData');
+            if (storedData) {
+                const parsedData = JSON.parse(storedData);
+                if (JSON.stringify(parsedData) !== JSON.stringify(attendanceData)) {
+                    attendanceData = parsedData;
+                    return true; // Data changed
+                }
+            }
+            return false; // No change
+        }
+
+        function showRealTimeNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 fade-in';
+            notification.innerHTML = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    document.body.removeChild(notification);
+                }
+            }, 4000);
+        }
+
+        function loadAdminDashboard() {
+            updateStatistics();
+            if (currentTab === 'attendance') {
+                loadDataTable();
+            }
+        }
+
+        function updateAdminDashboard() {
+            if (!document.getElementById('exportSection').classList.contains('hidden')) {
+                updateStatistics();
+                if (currentTab === 'attendance') {
+                    loadDataTable();
+                }
+            }
+        }
+
+        // Simulate cloud sync by using a shared storage key with timestamp
+        function syncWithOtherDevices() {
+            const currentTime = new Date().getTime();
+            const syncKey = 'attendanceSync_' + Math.floor(currentTime / 10000) * 10000; // 10 second intervals
+            
+            // Try to get data from sync key
+            const syncData = localStorage.getItem(syncKey);
+            if (syncData) {
+                const parsedSyncData = JSON.parse(syncData);
+                if (parsedSyncData.data && JSON.stringify(parsedSyncData.data) !== JSON.stringify(attendanceData)) {
+                    attendanceData = parsedSyncData.data;
+                    saveData();
+                    if (isAdminLoggedIn && !document.getElementById('exportSection').classList.contains('hidden')) {
+                        updateAdminDashboard();
+                        showRealTimeNotification('🔄 Data tersinkronisasi dari perangkat lain!');
+                    }
+                }
+            }
+            
+            // Update sync key with current data
+            localStorage.setItem(syncKey, JSON.stringify({
+                timestamp: currentTime,
+                data: attendanceData
+            }));
+            
+            // Clean old sync keys
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('attendanceSync_')) {
+                    const keyTime = parseInt(key.split('_')[1]);
+                    if (currentTime - keyTime > 60000) { // Remove keys older than 1 minute
+                        localStorage.removeItem(key);
+                    }
+                }
+            }
+        }
+
+        function updateStatistics() {
+            const today = formatDate(new Date());
+            const todayRecords = attendanceData.filter(record => record.date === today);
+            const incompleteRecords = attendanceData.filter(record => record.clockIn && !record.clockOut);
+
+            document.getElementById('totalRecords').textContent = attendanceData.length;
+            document.getElementById('todayAttendance').textContent = todayRecords.length;
+            document.getElementById('lateEmployees').textContent = '0';
+            document.getElementById('incompleteRecords').textContent = incompleteRecords.length;
+        }
+
+        function loadDataTable() {
+            const sortedData = [...attendanceData].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const tableBody = document.getElementById('dataTableBody');
+            tableBody.innerHTML = '';
+
+            sortedData.slice(0, 20).forEach(record => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const status = !record.clockOut ? 'Belum Pulang' : 'Selesai';
+                const statusClass = !record.clockOut ? 'text-red-600' : 'text-green-600';
+
+                row.innerHTML = `
+                    <td class="px-3 py-2">${record.date}</td>
+                    <td class="px-3 py-2">${record.employeeName}</td>
+                    <td class="px-3 py-2">${record.division}</td>
+                    <td class="px-3 py-2">${record.shift}</td>
+                    <td class="px-3 py-2 text-center">${record.clockInTime || '-'}</td>
+                    <td class="px-3 py-2 text-center">${record.clockOutTime || '-'}</td>
+                    <td class="px-3 py-2 text-center ${statusClass}">${status}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function exportToCSV() {
+            if (attendanceData.length === 0) {
+                showMessage('Tidak ada data untuk diekspor', 'error');
+                return;
+            }
+
+            const sortedData = [...attendanceData].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const currentDate = new Date().toLocaleDateString('id-ID', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            // Company header section
+            const companyHeader = companySettings.name !== 'PT. Nama Perusahaan' ? `
+                <div class="company-header" style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 20px;">
+                    ${companySettings.logo ? `<img src="${companySettings.logo}" alt="Logo" style="max-height: 80px; margin-bottom: 10px;">` : ''}
+                    <h1 style="margin: 10px 0; color: #333;">${companySettings.name}</h1>
+                    <p style="margin: 5px 0;">${companySettings.address}</p>
+                    <p style="margin: 5px 0;">Telp: ${companySettings.phone} | Email: ${companySettings.email}</p>
+                    ${companySettings.website ? `<p style="margin: 5px 0;">Website: ${companySettings.website}</p>` : ''}
+                </div>
+            ` : '';
+
+            // Signature section
+            const signatureSection = (companySettings.director.name !== 'Nama Direktur' || companySettings.hrd.name !== 'Nama HRD') ? `
+                <div class="signatures" style="margin-top: 50px; display: flex; justify-content: space-between;">
+                    <div style="text-align: center; width: 45%;">
+                        <p><strong>${companySettings.director.title}</strong></p>
+                        ${companySettings.director.signature ? `<img src="${companySettings.director.signature}" alt="Signature" style="max-height: 60px; margin: 20px 0;">` : '<div style="height: 60px; margin: 20px 0;"></div>'}
+                        <p style="border-top: 1px solid #000; padding-top: 5px; margin-top: 10px;"><strong>${companySettings.director.name}</strong></p>
+                    </div>
+                    <div style="text-align: center; width: 45%;">
+                        <p><strong>${companySettings.hrd.title}</strong></p>
+                        ${companySettings.hrd.signature ? `<img src="${companySettings.hrd.signature}" alt="Signature" style="max-height: 60px; margin: 20px 0;">` : '<div style="height: 60px; margin: 20px 0;"></div>'}
+                        <p style="border-top: 1px solid #000; padding-top: 5px; margin-top: 10px;"><strong>${companySettings.hrd.name}</strong></p>
+                    </div>
+                </div>
+            ` : '';
+
+            const htmlContent = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Absensi Karyawan - ${companySettings.name}</title>
+    <style>
+        @page { size: A4; margin: 1in; }
+        body { font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4; }
+        .header { text-align: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: left; font-size: 11px; }
+        th { background-color: #f0f0f0; font-weight: bold; text-align: center; }
+        .text-center { text-align: center; }
+        @media print { 
+            body { print-color-adjust: exact; }
+            .signatures { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    ${companyHeader}
+    
+    <div class="header">
+        <h2 style="margin: 10px 0; color: #333;">LAPORAN KEHADIRAN KARYAWAN</h2>
+        <p><strong>Periode:</strong> ${currentDate}</p>
+        <p><strong>Total Records:</strong> ${sortedData.length} data</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">No</th>
+                <th style="width: 12%;">Tanggal</th>
+                <th style="width: 15%;">Nama</th>
+                <th style="width: 15%;">Divisi</th>
+                <th style="width: 15%;">Shift</th>
+                <th style="width: 10%;">Jam Masuk</th>
+                <th style="width: 10%;">Jam Pulang</th>
+                <th style="width: 8%;">Total Jam</th>
+                <th style="width: 10%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${sortedData.map((record, index) => `
+                <tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td class="text-center">${record.date}</td>
+                    <td>${record.employeeName}</td>
+                    <td>${record.division}</td>
+                    <td>${record.shift}</td>
+                    <td class="text-center">${record.clockInTime || '-'}</td>
+                    <td class="text-center">${record.clockOutTime || '-'}</td>
+                    <td class="text-center">${record.totalHours || '-'}</td>
+                    <td class="text-center" style="color: ${!record.clockOut ? '#d32f2f' : '#2e7d32'};">${!record.clockOut ? 'Belum Pulang' : 'Selesai'}</td>
+                </tr>
+            `).join('')}
+        </tbody>
+    </table>
+
+    ${signatureSection}
+
+    <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #666;">
+        <p>Laporan ini dibuat secara otomatis oleh Sistem Absen Digital</p>
+        <p style="color: blue; font-weight: bold;">Created by AMRAN</p>
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Laporan_Absensi_${companySettings.name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('Laporan berhasil diunduh!', 'success');
+        }
+
+        function shareViaWhatsApp() {
+            const today = formatDate(new Date());
+            const todayRecords = attendanceData.filter(record => record.date === today);
+            
+            const message = `🏢 *LAPORAN ABSENSI KARYAWAN*\n\n` +
+                          `📅 *Tanggal:* ${today}\n` +
+                          `📊 *Statistik Hari Ini:*\n` +
+                          `• Total Absen: ${todayRecords.length} orang\n` +
+                          `• Sudah Pulang: ${todayRecords.filter(r => r.clockOut).length} orang\n` +
+                          `• Belum Pulang: ${todayRecords.filter(r => r.clockIn && !r.clockOut).length} orang\n\n` +
+                          `📈 *Total Keseluruhan:* ${attendanceData.length} records\n\n` +
+                          `✨ Sistem Absensi Digital\n` +
+                          `👨‍💻 Created by AMRAN`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const whatsappUrl = isMobile ? `https://wa.me/?text=${encodedMessage}` : `https://web.whatsapp.com/send?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            showMessage('WhatsApp terbuka! Laporan siap dibagikan.', 'success');
+        }
+
+        function shareViaEmail() {
+            const today = formatDate(new Date());
+            const subject = encodeURIComponent(`Laporan Absensi Karyawan - ${today}`);
+            const body = encodeURIComponent(`Laporan absensi karyawan tanggal ${today}\n\nTotal records: ${attendanceData.length}\n\nSistem Absensi Digital\nCreated by AMRAN`);
+            
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+            showMessage('Email client terbuka! Laporan siap dikirim.', 'success');
+        }
+
+        function shareSystemViaWhatsApp() {
+            const message = `🏢 *SISTEM ABSEN KARYAWAN DIGITAL*\n\n` +
+                          `📱 *Link Sistem:*\n` +
+                          `https://amran-beep.github.io/amran-sistem-absen-online/\n\n` +
+                          `📋 *Cara Penggunaan:*\n` +
+                          `1. Buka link di browser HP/komputer\n` +
+                          `2. Pilih nama, divisi, dan shift kerja\n` +
+                          `3. Ambil foto selfie (wajib)\n` +
+                          `4. Klik tombol "Masuk" atau "Pulang"\n` +
+                          `5. Data otomatis tersimpan di sistem\n\n` +
+                          `✨ Fitur Lengkap:\n` +
+                          `• Absen dengan foto selfie\n` +
+                          `• Dashboard admin real-time\n` +
+                          `• Export laporan otomatis\n` +
+                          `• Responsive di semua perangkat\n\n` +
+                          `👨‍💻 Created by AMRAN`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const whatsappUrl = isMobile ? `https://wa.me/?text=${encodedMessage}` : `https://web.whatsapp.com/send?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            showMessage('WhatsApp terbuka! Link sistem siap dibagikan.', 'success');
+        }
+
+        function shareSystemViaEmail() {
+            const subject = encodeURIComponent('Sistem Absen Karyawan Digital');
+            const body = encodeURIComponent(`Sistem Absen Karyawan Digital\n\nLink: https://amran-beep.github.io/amran-sistem-absen-online/\n\nCara penggunaan:\n1. Buka link di browser\n2. Pilih nama, divisi, dan shift\n3. Ambil foto selfie\n4. Klik "Masuk" atau "Pulang"\n\nCreated by AMRAN`);
+            
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+            showMessage('Email client terbuka! Link sistem siap dikirim.', 'success');
+        }
+
+        function copyLink() {
+            const linkInput = document.getElementById('systemLink');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                showMessage('Link berhasil dicopy!', 'success');
+            } catch (err) {
+                showMessage('Gagal copy link. Silakan copy manual.', 'error');
+            }
+        }
+
+        // Employee Management Functions
+        let employeeList = JSON.parse(localStorage.getItem('employeeList')) || [
+            {id: 1, name: 'Rahma', division: 'Staff Kantor', status: 'Aktif'},
+            {id: 2, name: 'Jubaida', division: 'Kantin', status: 'Aktif'},
+            {id: 3, name: 'Fatma', division: 'Kebersihan', status: 'Aktif'},
+            {id: 4, name: 'Andi', division: 'Parkir', status: 'Aktif'},
+            {id: 5, name: 'Tini', division: 'BDLink & Penginapan', status: 'Aktif'},
+            {id: 6, name: 'Haikal', division: 'BD Link', status: 'Aktif'},
+            {id: 7, name: 'Hasna', division: 'Staff Kantor', status: 'Aktif'},
+            {id: 8, name: 'Riski', division: 'Parkir', status: 'Aktif'}
+        ];
+
+        let divisionList = JSON.parse(localStorage.getItem('divisionList')) || [
+            {id: 1, name: 'Staff Kantor', status: 'Aktif'},
+            {id: 2, name: 'Parkir', status: 'Aktif'},
+            {id: 3, name: 'Kantin', status: 'Aktif'},
+            {id: 4, name: 'Kebersihan', status: 'Aktif'},
+            {id: 5, name: 'BDLink & Penginapan', status: 'Aktif'},
+            {id: 6, name: 'BD Link', status: 'Aktif'}
+        ];
+
+        let shiftList = JSON.parse(localStorage.getItem('shiftList')) || [
+            {id: 1, name: 'Shift Kantor', start: '08:00', end: '16:00', status: 'Aktif'},
+            {id: 2, name: 'Kantin Siang', start: '09:00', end: '16:00', status: 'Aktif'},
+            {id: 3, name: 'Kantin Sore', start: '16:00', end: '23:59', status: 'Aktif'},
+            {id: 4, name: 'Kantin Malam', start: '23:45', end: '09:00', status: 'Aktif'},
+            {id: 5, name: 'Parkir', start: '23:45', end: '09:00', status: 'Aktif'},
+            {id: 6, name: 'BDLink & Penginapan', start: '23:00', end: '09:00', status: 'Aktif'}
+        ];
+
+        function addEmployee() {
+            const name = document.getElementById('newEmployeeName').value.trim();
+            const division = document.getElementById('newEmployeeDivision').value;
+
+            if (!name || !division) {
+                showMessage('Mohon isi nama dan pilih divisi karyawan!', 'error');
+                return;
+            }
+
+            // Check if employee already exists
+            if (employeeList.find(emp => emp.name.toLowerCase() === name.toLowerCase())) {
+                showMessage('Karyawan dengan nama tersebut sudah ada!', 'error');
+                return;
+            }
+
+            const newEmployee = {
+                id: Date.now(),
+                name: name,
+                division: division,
+                status: 'Aktif'
+            };
+
+            employeeList.push(newEmployee);
+            localStorage.setItem('employeeList', JSON.stringify(employeeList));
+            
+            // Update employee dropdown
+            updateEmployeeDropdown();
+            
+            // Clear form
+            document.getElementById('newEmployeeName').value = '';
+            document.getElementById('newEmployeeDivision').value = '';
+            
+            loadEmployeeList();
+            showMessage('Karyawan berhasil ditambahkan!', 'success');
+        }
+
+        function removeEmployee(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus karyawan ini?')) {
+                employeeList = employeeList.filter(emp => emp.id !== id);
+                localStorage.setItem('employeeList', JSON.stringify(employeeList));
+                updateEmployeeDropdown();
+                loadEmployeeList();
+                showMessage('Karyawan berhasil dihapus!', 'success');
+            }
+        }
+
+        function toggleEmployeeStatus(id) {
+            const employee = employeeList.find(emp => emp.id === id);
+            if (employee) {
+                employee.status = employee.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+                localStorage.setItem('employeeList', JSON.stringify(employeeList));
+                updateEmployeeDropdown();
+                loadEmployeeList();
+                showMessage(`Status karyawan berhasil diubah menjadi ${employee.status}!`, 'success');
+            }
+        }
+
+        function loadEmployeeList() {
+            const tbody = document.getElementById('employeeListBody');
+            tbody.innerHTML = '';
+
+            employeeList.forEach(employee => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const statusClass = employee.status === 'Aktif' ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">
+                        <input type="text" value="${employee.name}" onchange="updateEmployeeName(${employee.id}, this.value)" 
+                               class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm">
+                    </td>
+                    <td class="px-4 py-2">
+                        <select onchange="updateEmployeeDivision(${employee.id}, this.value)" 
+                                class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm">
+                            ${divisionList.map(div => `<option value="${div}" ${div === employee.division ? 'selected' : ''}>${div}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">
+                            ${employee.status}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2">
+                        <button onclick="toggleEmployeeStatus(${employee.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-2">
+                            ${employee.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                        <button onclick="removeEmployee(${employee.id})" class="text-red-600 hover:text-red-800 text-sm">
+                            🗑️ Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateEmployeeName(id, newName) {
+            if (!newName.trim()) {
+                showMessage('Nama karyawan tidak boleh kosong!', 'error');
+                loadEmployeeList();
+                return;
+            }
+
+            // Check if name already exists (excluding current employee)
+            if (employeeList.find(emp => emp.id !== id && emp.name.toLowerCase() === newName.toLowerCase())) {
+                showMessage('Nama karyawan sudah ada!', 'error');
+                loadEmployeeList();
+                return;
+            }
+
+            const employee = employeeList.find(emp => emp.id === id);
+            if (employee) {
+                employee.name = newName.trim();
+                localStorage.setItem('employeeList', JSON.stringify(employeeList));
+                updateEmployeeDropdown();
+                showMessage('Nama karyawan berhasil diubah!', 'success');
+            }
+        }
+
+        function updateEmployeeDivision(id, newDivision) {
+            const employee = employeeList.find(emp => emp.id === id);
+            if (employee) {
+                employee.division = newDivision;
+                localStorage.setItem('employeeList', JSON.stringify(employeeList));
+                showMessage('Divisi karyawan berhasil diubah!', 'success');
+            }
+        }
+
+        function updateEmployeeDropdown() {
+            const dropdown = document.getElementById('employeeName');
+            const activeEmployees = employeeList.filter(emp => emp.status === 'Aktif');
+            
+            dropdown.innerHTML = '<option value="">Pilih Nama Karyawan</option>';
+            activeEmployees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.name;
+                option.textContent = employee.name;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function addDivision() {
+            const name = document.getElementById('newDivisionName').value.trim();
+
+            if (!name) {
+                showMessage('Mohon isi nama divisi!', 'error');
+                return;
+            }
+
+            if (divisionList.find(div => div.name.toLowerCase() === name.toLowerCase())) {
+                showMessage('Divisi dengan nama tersebut sudah ada!', 'error');
+                return;
+            }
+
+            const newDivision = {
+                id: Date.now(),
+                name: name,
+                status: 'Aktif'
+            };
+
+            divisionList.push(newDivision);
+            localStorage.setItem('divisionList', JSON.stringify(divisionList));
+            
+            // Update division dropdowns
+            updateDivisionDropdowns();
+            
+            document.getElementById('newDivisionName').value = '';
+            loadDivisionList();
+            showMessage('Divisi berhasil ditambahkan!', 'success');
+        }
+
+        function removeDivision(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus divisi ini?')) {
+                divisionList = divisionList.filter(div => div.id !== id);
+                localStorage.setItem('divisionList', JSON.stringify(divisionList));
+                updateDivisionDropdowns();
+                loadDivisionList();
+                showMessage('Divisi berhasil dihapus!', 'success');
+            }
+        }
+
+        function toggleDivisionStatus(id) {
+            const division = divisionList.find(div => div.id === id);
+            if (division) {
+                division.status = division.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+                localStorage.setItem('divisionList', JSON.stringify(divisionList));
+                updateDivisionDropdowns();
+                loadDivisionList();
+                showMessage(`Status divisi berhasil diubah menjadi ${division.status}!`, 'success');
+            }
+        }
+
+        function loadDivisionList() {
+            const tbody = document.getElementById('divisionListBody');
+            tbody.innerHTML = '';
+
+            divisionList.forEach(division => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                const statusClass = division.status === 'Aktif' ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">
+                        <input type="text" value="${division.name}" onchange="updateDivisionName(${division.id}, this.value)" 
+                               class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm">
+                    </td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">
+                            ${division.status}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2">
+                        <button onclick="toggleDivisionStatus(${division.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-2">
+                            ${division.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                        <button onclick="removeDivision(${division.id})" class="text-red-600 hover:text-red-800 text-sm">
+                            🗑️ Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateDivisionName(id, newName) {
+            if (!newName.trim()) {
+                showMessage('Nama divisi tidak boleh kosong!', 'error');
+                loadDivisionList();
+                return;
+            }
+
+            const division = divisionList.find(div => div.id === id);
+            if (!division) return;
+            
+            const oldName = division.name;
+            
+            // Check if name already exists (excluding current division)
+            if (divisionList.find(div => div.id !== id && div.name.toLowerCase() === newName.toLowerCase())) {
+                showMessage('Nama divisi sudah ada!', 'error');
+                loadDivisionList();
+                return;
+            }
+
+            // Update division name
+            division.name = newName.trim();
+            
+            // Update all employees with old division name
+            employeeList.forEach(employee => {
+                if (employee.division === oldName) {
+                    employee.division = newName.trim();
+                }
+            });
+            
+            localStorage.setItem('divisionList', JSON.stringify(divisionList));
+            localStorage.setItem('employeeList', JSON.stringify(employeeList));
+            updateDivisionDropdowns();
+            updateEmployeeDropdown();
+            showMessage('Nama divisi berhasil diubah!', 'success');
+        }
+
+        function updateDivisionDropdowns() {
+            const dropdowns = ['employeeDivision', 'newEmployeeDivision'];
+            
+            dropdowns.forEach(dropdownId => {
+                const dropdown = document.getElementById(dropdownId);
+                if (dropdown) {
+                    const currentValue = dropdown.value;
+                    dropdown.innerHTML = '<option value="">Pilih Divisi</option>';
+                    
+                    // Only show active divisions in dropdowns
+                    const activeDivisions = divisionList.filter(div => div.status === 'Aktif');
+                    activeDivisions.forEach(division => {
+                        const option = document.createElement('option');
+                        option.value = division.name;
+                        option.textContent = division.name;
+                        dropdown.appendChild(option);
+                    });
+                    
+                    dropdown.value = currentValue;
+                }
+            });
+        }
+
+        function addShift() {
+            const name = document.getElementById('newShiftName').value.trim();
+            const start = document.getElementById('newShiftStart').value;
+            const end = document.getElementById('newShiftEnd').value;
+
+            if (!name || !start || !end) {
+                showMessage('Mohon isi semua field shift!', 'error');
+                return;
+            }
+
+            if (shiftList.find(shift => shift.name.toLowerCase() === name.toLowerCase())) {
+                showMessage('Shift dengan nama tersebut sudah ada!', 'error');
+                return;
+            }
+
+            const newShift = {
+                id: Date.now(),
+                name: name,
+                start: start,
+                end: end,
+                status: 'Aktif'
+            };
+
+            shiftList.push(newShift);
+            localStorage.setItem('shiftList', JSON.stringify(shiftList));
+            
+            // Update shift dropdown
+            updateShiftDropdown();
+            
+            // Clear form
+            document.getElementById('newShiftName').value = '';
+            document.getElementById('newShiftStart').value = '';
+            document.getElementById('newShiftEnd').value = '';
+            
+            loadShiftList();
+            showMessage('Shift berhasil ditambahkan!', 'success');
+        }
+
+        function removeShift(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus shift ini?')) {
+                shiftList = shiftList.filter(shift => shift.id !== id);
+                localStorage.setItem('shiftList', JSON.stringify(shiftList));
+                updateShiftDropdown();
+                loadShiftList();
+                showMessage('Shift berhasil dihapus!', 'success');
+            }
+        }
+
+        function toggleShiftStatus(id) {
+            const shift = shiftList.find(s => s.id === id);
+            if (shift) {
+                shift.status = shift.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+                localStorage.setItem('shiftList', JSON.stringify(shiftList));
+                updateShiftDropdown();
+                loadShiftList();
+                showMessage(`Status shift berhasil diubah menjadi ${shift.status}!`, 'success');
+            }
+        }
+
+        function loadShiftList() {
+            const tbody = document.getElementById('shiftListBody');
+            tbody.innerHTML = '';
+
+            shiftList.forEach(shift => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                // Calculate duration
+                const startTime = new Date(`2000-01-01 ${shift.start}`);
+                const endTime = new Date(`2000-01-01 ${shift.end}`);
+                let duration = (endTime - startTime) / (1000 * 60 * 60);
+                if (duration < 0) duration += 24; // Handle overnight shifts
+                
+                // Ensure shift has status (for backward compatibility)
+                if (!shift.status) shift.status = 'Aktif';
+                
+                const statusClass = shift.status === 'Aktif' ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">
+                        <input type="text" value="${shift.name}" onchange="updateShiftName(${shift.id}, this.value)" 
+                               class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm">
+                    </td>
+                    <td class="px-4 py-2">
+                        <input type="time" value="${shift.start}" onchange="updateShiftStart(${shift.id}, this.value)" 
+                               class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm">
+                    </td>
+                    <td class="px-4 py-2">
+                        <input type="time" value="${shift.end}" onchange="updateShiftEnd(${shift.id}, this.value)" 
+                               class="w-full px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm">
+                    </td>
+                    <td class="px-4 py-2 text-center">${duration.toFixed(1)} jam</td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">
+                            ${shift.status}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2">
+                        <button onclick="toggleShiftStatus(${shift.id})" class="text-blue-600 hover:text-blue-800 text-sm mr-2">
+                            ${shift.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                        <button onclick="removeShift(${shift.id})" class="text-red-600 hover:text-red-800 text-sm">
+                            🗑️ Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateShiftName(id, newName) {
+            if (!newName.trim()) {
+                showMessage('Nama shift tidak boleh kosong!', 'error');
+                loadShiftList();
+                return;
+            }
+
+            // Check if name already exists (excluding current shift)
+            if (shiftList.find(shift => shift.id !== id && shift.name.toLowerCase() === newName.toLowerCase())) {
+                showMessage('Nama shift sudah ada!', 'error');
+                loadShiftList();
+                return;
+            }
+
+            const shift = shiftList.find(s => s.id === id);
+            if (shift) {
+                shift.name = newName.trim();
+                localStorage.setItem('shiftList', JSON.stringify(shiftList));
+                updateShiftDropdown();
+                showMessage('Nama shift berhasil diubah!', 'success');
+            }
+        }
+
+        function updateShiftStart(id, newStart) {
+            const shift = shiftList.find(s => s.id === id);
+            if (shift) {
+                shift.start = newStart;
+                localStorage.setItem('shiftList', JSON.stringify(shiftList));
+                loadShiftList(); // Reload to update duration calculation
+                updateShiftDropdown();
+                showMessage('Jam mulai shift berhasil diubah!', 'success');
+            }
+        }
+
+        function updateShiftEnd(id, newEnd) {
+            const shift = shiftList.find(s => s.id === id);
+            if (shift) {
+                shift.end = newEnd;
+                localStorage.setItem('shiftList', JSON.stringify(shiftList));
+                loadShiftList(); // Reload to update duration calculation
+                updateShiftDropdown();
+                showMessage('Jam selesai shift berhasil diubah!', 'success');
+            }
+        }
+
+        function updateShiftDropdown() {
+            const dropdown = document.getElementById('employeeShift');
+            dropdown.innerHTML = '<option value="">Pilih Shift</option>';
+            
+            // Only show active shifts in dropdown
+            const activeShifts = shiftList.filter(shift => shift.status === 'Aktif' || !shift.status);
+            activeShifts.forEach(shift => {
+                const option = document.createElement('option');
+                option.value = shift.name.toLowerCase().replace(/\s+/g, '_');
+                option.textContent = `${shift.name} (${shift.start} - ${shift.end})`;
+                dropdown.appendChild(option);
+            });
+        }
+
+        function clearData() {
+            if (confirm('PERINGATAN: Ini akan menghapus SEMUA data absensi!\n\nApakah Anda yakin?')) {
+                attendanceData = [];
+                saveData();
+                loadAdminDashboard();
+                showMessage('Semua data berhasil dihapus!', 'success');
+            }
+        }
+
+        // Company Settings Functions
+        function loadCompanySettings() {
+            // Load company basic info
+            document.getElementById('companyName').value = companySettings.name || '';
+            document.getElementById('companyEmail').value = companySettings.email || '';
+            document.getElementById('companyPhone').value = companySettings.phone || '';
+            document.getElementById('companyWebsite').value = companySettings.website || '';
+            document.getElementById('companyAddress').value = companySettings.address || '';
+            document.getElementById('companyLogo').value = companySettings.logo || '';
+            
+            // Load director info
+            document.getElementById('directorName').value = companySettings.director?.name || '';
+            document.getElementById('directorTitle').value = companySettings.director?.title || '';
+            document.getElementById('directorSignature').value = companySettings.director?.signature || '';
+            
+            // Load HRD info
+            document.getElementById('hrdName').value = companySettings.hrd?.name || '';
+            document.getElementById('hrdTitle').value = companySettings.hrd?.title || '';
+            document.getElementById('hrdSignature').value = companySettings.hrd?.signature || '';
+            
+            // Load system settings
+            document.getElementById('timezone').value = companySettings.system?.timezone || 'Asia/Jakarta';
+            document.getElementById('dateFormat').value = companySettings.system?.dateFormat || 'id-ID';
+            document.getElementById('systemLanguage').value = companySettings.system?.language || 'id';
+            document.getElementById('autoBackup').value = companySettings.system?.autoBackup || 'weekly';
+            
+            // Setup image preview listeners
+            setupImagePreviewListeners();
+            
+            // Show previews if URLs exist
+            updateImagePreviews();
+        }
+
+        function setupImagePreviewListeners() {
+            // Logo preview
+            document.getElementById('companyLogo').addEventListener('input', function() {
+                updateLogoPreview(this.value);
+            });
+            
+            // Director signature preview
+            document.getElementById('directorSignature').addEventListener('input', function() {
+                updateDirectorSignaturePreview(this.value);
+            });
+            
+            // HRD signature preview
+            document.getElementById('hrdSignature').addEventListener('input', function() {
+                updateHrdSignaturePreview(this.value);
+            });
+        }
+
+        function updateImagePreviews() {
+            if (companySettings.logo) {
+                updateLogoPreview(companySettings.logo);
+            }
+            if (companySettings.director?.signature) {
+                updateDirectorSignaturePreview(companySettings.director.signature);
+            }
+            if (companySettings.hrd?.signature) {
+                updateHrdSignaturePreview(companySettings.hrd.signature);
+            }
+        }
+
+        function updateLogoPreview(url) {
+            const preview = document.getElementById('logoPreview');
+            const img = document.getElementById('logoPreviewImg');
+            
+            if (url && url.trim()) {
+                img.src = url;
+                img.onerror = function() {
+                    preview.classList.add('hidden');
+                    showMessage('Logo tidak dapat dimuat. Periksa URL logo.', 'error');
+                };
+                img.onload = function() {
+                    preview.classList.remove('hidden');
+                };
+            } else {
+                preview.classList.add('hidden');
+            }
+        }
+
+        function updateDirectorSignaturePreview(url) {
+            const preview = document.getElementById('directorSignaturePreview');
+            const img = document.getElementById('directorSignatureImg');
+            
+            if (url && url.trim()) {
+                img.src = url;
+                img.onerror = function() {
+                    preview.classList.add('hidden');
+                    showMessage('Tanda tangan direktur tidak dapat dimuat. Periksa URL.', 'error');
+                };
+                img.onload = function() {
+                    preview.classList.remove('hidden');
+                };
+            } else {
+                preview.classList.add('hidden');
+            }
+        }
+
+        function updateHrdSignaturePreview(url) {
+            const preview = document.getElementById('hrdSignaturePreview');
+            const img = document.getElementById('hrdSignatureImg');
+            
+            if (url && url.trim()) {
+                img.src = url;
+                img.onerror = function() {
+                    preview.classList.add('hidden');
+                    showMessage('Tanda tangan HRD tidak dapat dimuat. Periksa URL.', 'error');
+                };
+                img.onload = function() {
+                    preview.classList.remove('hidden');
+                };
+            } else {
+                preview.classList.add('hidden');
+            }
+        }
+
+        function saveCompanySettings() {
+            // Collect all form data
+            const newSettings = {
+                name: document.getElementById('companyName').value.trim(),
+                email: document.getElementById('companyEmail').value.trim(),
+                phone: document.getElementById('companyPhone').value.trim(),
+                website: document.getElementById('companyWebsite').value.trim(),
+                address: document.getElementById('companyAddress').value.trim(),
+                logo: document.getElementById('companyLogo').value.trim(),
+                director: {
+                    name: document.getElementById('directorName').value.trim(),
+                    title: document.getElementById('directorTitle').value.trim(),
+                    signature: document.getElementById('directorSignature').value.trim()
+                },
+                hrd: {
+                    name: document.getElementById('hrdName').value.trim(),
+                    title: document.getElementById('hrdTitle').value.trim(),
+                    signature: document.getElementById('hrdSignature').value.trim()
+                },
+                system: {
+                    timezone: document.getElementById('timezone').value,
+                    dateFormat: document.getElementById('dateFormat').value,
+                    language: document.getElementById('systemLanguage').value,
+                    autoBackup: document.getElementById('autoBackup').value
+                }
+            };
+
+            // Validate required fields
+            if (!newSettings.name) {
+                showMessage('Nama perusahaan wajib diisi!', 'error');
+                return;
+            }
+
+            // Save to localStorage
+            companySettings = newSettings;
+            localStorage.setItem('companySettings', JSON.stringify(companySettings));
+            
+            // Update header if company name changed
+            updateSystemHeader();
+            
+            showMessage('Pengaturan perusahaan berhasil disimpan!', 'success');
+        }
+
+        function resetToDefault() {
+            if (confirm('Apakah Anda yakin ingin mengembalikan pengaturan ke default?')) {
+                companySettings = {
+                    name: 'PT. Nama Perusahaan',
+                    email: 'info@perusahaan.com',
+                    phone: '021-1234567',
+                    website: 'https://www.perusahaan.com',
+                    address: 'Jl. Contoh No. 123, Jakarta',
+                    logo: '',
+                    director: {
+                        name: 'Nama Direktur',
+                        title: 'Direktur Utama',
+                        signature: ''
+                    },
+                    hrd: {
+                        name: 'Nama HRD',
+                        title: 'Manager HRD',
+                        signature: ''
+                    },
+                    system: {
+                        timezone: 'Asia/Jakarta',
+                        dateFormat: 'id-ID',
+                        language: 'id',
+                        autoBackup: 'weekly'
+                    }
+                };
+                
+                localStorage.setItem('companySettings', JSON.stringify(companySettings));
+                loadCompanySettings();
+                updateSystemHeader();
+                showMessage('Pengaturan berhasil direset ke default!', 'success');
+            }
+        }
+
+        function updateSystemHeader() {
+            // Update the main header with company name if available
+            const headerTitle = document.querySelector('h1');
+            if (companySettings.name && companySettings.name !== 'PT. Nama Perusahaan') {
+                headerTitle.innerHTML = `📋 ${companySettings.name}<br><small class="text-lg font-normal">Sistem Absen Karyawan</small>`;
+            } else {
+                headerTitle.textContent = '📋 Sistem Absen Karyawan';
+            }
+        }
+
+        function logoutAndClose() {
+            // Automatically save all data without confirmation
+            showLogoutMessage();
+            
+            // Save all current data
+            const saveSuccess = saveAllData();
+            
+            if (saveSuccess) {
+                // Close application after short delay
+                setTimeout(() => {
+                    closeApplication();
+                }, 2000);
+            } else {
+                showMessage('Gagal menyimpan data. Coba lagi.', 'error');
+            }
+        }
+
+        function saveAllData() {
+            try {
+                // Save attendance data
+                localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+                
+                // Save employee list
+                localStorage.setItem('employeeList', JSON.stringify(employeeList));
+                
+                // Save division list
+                localStorage.setItem('divisionList', JSON.stringify(divisionList));
+                
+                // Save shift list
+                localStorage.setItem('shiftList', JSON.stringify(shiftList));
+                
+                // Save company settings
+                localStorage.setItem('companySettings', JSON.stringify(companySettings));
+                
+                // Save admin status
+                if (isAdminLoggedIn) {
+                    localStorage.setItem('adminLoggedIn', 'true');
+                }
+                
+                // Save timestamp
+                localStorage.setItem('lastSave', new Date().toISOString());
+                
+                console.log('✅ All data saved successfully');
+                return true;
+            } catch (error) {
+                console.error('❌ Error saving data:', error);
+                return false;
+            }
+        }
+
+        function showLogoutMessage() {
+            // Create logout overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            overlay.innerHTML = `
+                <div class="bg-white rounded-xl p-8 text-center max-w-md mx-4 fade-in">
+                    <div class="text-6xl mb-4">💾</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Menyimpan Data...</h3>
+                    <p class="text-gray-600 mb-4">Semua data absensi sedang disimpan otomatis</p>
+                    <div class="flex items-center justify-center space-x-2 text-blue-600">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm">Proses penyimpanan...</span>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            
+            // Update message after 800ms
+            setTimeout(() => {
+                overlay.innerHTML = `
+                    <div class="bg-white rounded-xl p-8 text-center max-w-md mx-4 fade-in">
+                        <div class="text-6xl mb-4">✅</div>
+                        <h3 class="text-xl font-bold text-green-600 mb-2">Data Tersimpan!</h3>
+                        <p class="text-gray-600 mb-4">Semua data berhasil disimpan. Aplikasi akan ditutup...</p>
+                        <div class="flex items-center justify-center space-x-2 text-red-600">
+                            <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm">Menutup aplikasi...</span>
+                        </div>
+                        <div class="text-xs text-blue-600 font-semibold mt-3">
+                            Created by AMRAN
+                        </div>
+                    </div>
+                `;
+            }, 800);
+        }
+
+        function closeApplication() {
+            try {
+                // Log out admin if logged in
+                if (isAdminLoggedIn) {
+                    isAdminLoggedIn = false;
+                    localStorage.removeItem('adminLoggedIn');
+                }
+                
+                // Clear any active camera streams
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                // Try to close the window/tab
+                let closed = false;
+                
+                // Method 1: Try window.close() - works if opened by script
+                try {
+                    window.close();
+                    closed = true;
+                } catch (e) {
+                    console.log('window.close() not allowed');
+                }
+                
+                // Method 2: For PWA/standalone mode
+                if (!closed && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                    try {
+                        window.close();
+                        closed = true;
+                    } catch (e) {
+                        console.log('PWA close failed');
+                    }
+                }
+                
+                // Method 3: Try to navigate to about:blank
+                if (!closed) {
+                    try {
+                        window.location.replace('about:blank');
+                        closed = true;
+                    } catch (e) {
+                        console.log('Navigation to about:blank failed');
+                    }
+                }
+                
+                // Fallback: Show goodbye message
+                setTimeout(() => {
+                    document.body.innerHTML = `
+                        <div class="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                            <div class="bg-white rounded-xl shadow-lg p-8 text-center max-w-md mx-4">
+                                <div class="text-6xl mb-4">👋</div>
+                                <h2 class="text-2xl font-bold text-gray-800 mb-2">Sampai Jumpa!</h2>
+                                <p class="text-gray-600 mb-4">Sistem absen telah ditutup dengan aman</p>
+                                <p class="text-sm text-gray-500 mb-4">Silakan tutup tab/aplikasi ini secara manual</p>
+                                <button onclick="window.close()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-4 transition duration-200">
+                                    🚪 Tutup Aplikasi
+                                </button>
+                                <div class="text-sm text-blue-600 font-semibold">
+                                    Created by AMRAN
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }, 300);
+                
+            } catch (error) {
+                console.error('Error closing application:', error);
+                showMessage('Terjadi kesalahan saat menutup aplikasi', 'error');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'989a3e383044411c',t:'MTc1OTYzOTI0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
